@@ -109,6 +109,7 @@ async function runJudge0Test(args: {
     body: JSON.stringify({
       source_code: args.sourceCode,
       language_id: args.languageId,
+      compiler_options: "-std=c++17 -O2 -pipe",
       stdin: args.test.stdin,
       expected_output: args.test.expected_output,
       cpu_time_limit: Math.max(0.1, args.timeLimitMs / 1000),
