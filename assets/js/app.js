@@ -67,9 +67,12 @@
     return state.problems.find((problem) => problem.id === state.selectedProblemId) || state.problems[0];
   }
 
-  function topicTitle(topicId) {
+  function topicTitle(topicId, problem) {
     const topic = state.topics.find((item) => item.id === topicId);
-    return topic ? `${topic.levelName || topic.level} · ${topic.title}` : topicId;
+    if (!topic) return topicId;
+    const levelNames = { basic: "Cơ bản", medium: "Trung bình", advanced: "Nâng cao" };
+    const levelName = problem ? levelNames[problemLevel(problem)] : (topic.levelName || topic.level);
+    return `${levelName} · ${topic.title}`;
   }
 
   function setSystemStatus() {
@@ -115,6 +118,10 @@
   }
 
   function problemLevel(problem) {
+    // Cấp độ nằm ở tiền tố mã bài; một bài nâng cao có thể gắn chuyên đề
+    // trung bình chứa kỹ thuật nền, nên không suy cấp độ từ chuyên đề.
+    const prefix = String(problem.id || "").split("-")[0];
+    if (["basic", "medium", "advanced"].includes(prefix)) return prefix;
     return state.topics.find((topic) => topic.id === problem.topicId)?.level || "basic";
   }
 
@@ -122,7 +129,7 @@
     const query = state.problemQuery.trim().toLocaleLowerCase("vi-VN");
     const visibleProblems = state.problems.filter((problem) => {
       const matchesLevel = state.problemLevelFilter === "all" || problemLevel(problem) === state.problemLevelFilter;
-      const haystack = `${problem.title} ${topicTitle(problem.topicId)}`.toLocaleLowerCase("vi-VN");
+      const haystack = `${problem.title} ${topicTitle(problem.topicId, problem)}`.toLocaleLowerCase("vi-VN");
       return matchesLevel && (!query || haystack.includes(query));
     });
     els.practiceTitle.textContent = `${state.problems.length} bài luyện C++17`;
@@ -131,7 +138,7 @@
       <button type="button" class="problem-button ${problem.id === state.selectedProblemId ? "is-active" : ""}"
         data-problem-id="${escapeHtml(problem.id)}" aria-pressed="${problem.id === state.selectedProblemId}">
         <strong>${escapeHtml(problem.title)}</strong>
-        <span>${escapeHtml(topicTitle(problem.topicId))}</span>
+        <span>${escapeHtml(topicTitle(problem.topicId, problem))}</span>
       </button>`).join("") : '<p class="empty-state">Không tìm thấy bài phù hợp.</p>';
     els.problemList.querySelectorAll("[data-problem-id]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -144,7 +151,7 @@
 
   function renderProblem() {
     const problem = selectedProblem();
-    els.problemTopic.textContent = topicTitle(problem.topicId);
+    els.problemTopic.textContent = topicTitle(problem.topicId, problem);
     els.problemLimits.textContent = `${problem.timeLimitMs} ms · ${Math.round(problem.memoryLimitKb / 1024)} MB · C++17`;
     els.problemTitle.textContent = problem.title;
     els.problemStatement.textContent = problem.statement;
