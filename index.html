@@ -105,7 +105,7 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">Luyện code</p>
-          <h2 id="practiceTitle">5 bài mẫu C++17</h2>
+          <h2 id="practiceTitle">Bài luyện C++17</h2>
         </div>
         <p>Trình duyệt chỉ gửi mã nguồn tới Supabase Edge Function. Test ẩn và Judge0 API key không xuất hiện ở frontend.</p>
       </div>
@@ -113,6 +113,18 @@
       <div class="practice-grid">
         <aside class="card problem-list-card">
           <h3>Danh sách bài</h3>
+          <div class="problem-tools">
+            <label class="sr-only" for="problemSearch">Tìm bài luyện</label>
+            <input id="problemSearch" type="search" placeholder="Tìm bài hoặc chuyên đề…">
+            <label class="sr-only" for="problemLevelFilter">Lọc bài theo cấp độ</label>
+            <select id="problemLevelFilter">
+              <option value="all">Tất cả cấp độ</option>
+              <option value="basic">Cơ bản</option>
+              <option value="medium">Trung bình</option>
+              <option value="advanced">Nâng cao</option>
+            </select>
+          </div>
+          <p id="problemCount" class="muted" aria-live="polite"></p>
           <div id="problemList" class="problem-list"></div>
         </aside>
 
