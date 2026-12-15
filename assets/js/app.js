@@ -20,6 +20,9 @@
     levelFilter: "all",
     topicQuery: "",
     problemLevelFilter: "all",
+    problemProvinceFilter: "all",
+    problemYearFilter: "all",
+    problemTagFilter: "all",
     problemQuery: ""
   };
 
@@ -27,8 +30,9 @@
   [
     "systemStatus", "sessionBox", "loginForm", "loginButton", "authMessage",
     "profileBox", "classesBox", "topicSearch", "topicCount", "roadmap",
-    "problemList", "problemSearch", "problemLevelFilter", "problemCount",
-    "practiceTitle", "problemTopic", "problemLimits", "problemTitle",
+    "problemList", "problemSearch", "problemLevelFilter", "problemProvinceFilter",
+    "problemYearFilter", "problemTagFilter", "problemCount",
+    "practiceTitle", "problemTopic", "problemSource", "problemLimits", "problemTitle",
     "problemStatement", "problemInput", "problemOutput", "problemConstraints",
     "sampleTests", "codeEditor", "resetCodeButton", "submitButton",
     "judgeResult", "submissionHistory", "refreshHistoryButton"
@@ -125,12 +129,37 @@
     return state.topics.find((topic) => topic.id === problem.topicId)?.level || "basic";
   }
 
+  function problemSourceLabel(problem) {
+    const parts = [problem.sourceProvince, problem.sourceYear, problem.sourceGrade ? `Lớp ${problem.sourceGrade}` : ""].filter(Boolean);
+    return parts.length ? `Nguồn: ${parts.join(" · ")}` : "Ngân hàng luyện tập";
+  }
+
+  function fillProblemFilter(select, values, allLabel, current) {
+    const unique = [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "vi"));
+    select.innerHTML = `<option value="all">${allLabel}</option>` + unique.map((value) =>
+      `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+    select.value = unique.includes(current) ? current : "all";
+    return select.value;
+  }
+
+  function refreshProblemFilters() {
+    state.problemProvinceFilter = fillProblemFilter(els.problemProvinceFilter,
+      state.problems.map((p) => p.sourceProvince), "Tất cả tỉnh/thành", state.problemProvinceFilter);
+    state.problemYearFilter = fillProblemFilter(els.problemYearFilter,
+      state.problems.map((p) => p.sourceYear), "Tất cả năm học", state.problemYearFilter);
+    state.problemTagFilter = fillProblemFilter(els.problemTagFilter,
+      state.problems.flatMap((p) => p.algorithmTags || []), "Tất cả thuật toán", state.problemTagFilter);
+  }
+
   function renderProblemList() {
     const query = state.problemQuery.trim().toLocaleLowerCase("vi-VN");
     const visibleProblems = state.problems.filter((problem) => {
       const matchesLevel = state.problemLevelFilter === "all" || problemLevel(problem) === state.problemLevelFilter;
-      const haystack = `${problem.title} ${topicTitle(problem.topicId, problem)}`.toLocaleLowerCase("vi-VN");
-      return matchesLevel && (!query || haystack.includes(query));
+      const matchesProvince = state.problemProvinceFilter === "all" || problem.sourceProvince === state.problemProvinceFilter;
+      const matchesYear = state.problemYearFilter === "all" || problem.sourceYear === state.problemYearFilter;
+      const matchesTag = state.problemTagFilter === "all" || (problem.algorithmTags || []).includes(state.problemTagFilter);
+      const haystack = `${problem.title} ${topicTitle(problem.topicId, problem)} ${problemSourceLabel(problem)} ${(problem.algorithmTags || []).join(" ")}`.toLocaleLowerCase("vi-VN");
+      return matchesLevel && matchesProvince && matchesYear && matchesTag && (!query || haystack.includes(query));
     });
     els.practiceTitle.textContent = `${state.problems.length} bài luyện C++17`;
     els.problemCount.textContent = `Đang hiển thị ${visibleProblems.length}/${state.problems.length} bài.`;
@@ -139,6 +168,7 @@
         data-problem-id="${escapeHtml(problem.id)}" aria-pressed="${problem.id === state.selectedProblemId}">
         <strong>${escapeHtml(problem.title)}</strong>
         <span>${escapeHtml(topicTitle(problem.topicId, problem))}</span>
+        <span>${escapeHtml(problemSourceLabel(problem))}${problem.algorithmTags?.length ? ` · ${escapeHtml(problem.algorithmTags.join(", "))}` : ""}</span>
       </button>`).join("") : '<p class="empty-state">Không tìm thấy bài phù hợp.</p>';
     els.problemList.querySelectorAll("[data-problem-id]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -152,6 +182,7 @@
   function renderProblem() {
     const problem = selectedProblem();
     els.problemTopic.textContent = topicTitle(problem.topicId, problem);
+    els.problemSource.textContent = problemSourceLabel(problem) + (problem.algorithmTags?.length ? ` · ${problem.algorithmTags.join(", ")}` : "");
     els.problemLimits.textContent = `${problem.timeLimitMs} ms · ${Math.round(problem.memoryLimitKb / 1024)} MB · C++17`;
     els.problemTitle.textContent = problem.title;
     els.problemStatement.textContent = problem.statement;
@@ -232,7 +263,7 @@
     const [{ data: topics, error: topicError }, { data: problems, error: problemError }] = await Promise.all([
       state.supabase.from("topics").select("id,level,position,title").order("level").order("position"),
       state.supabase.from("problems")
-        .select("id,topic_id,title,statement,input_format,output_format,constraints,sample_tests,time_limit_ms,memory_limit_kb,starter_code")
+        .select("*")
         .eq("is_published", true)
         .order("id")
     ]);
@@ -254,12 +285,20 @@
         sampleTests: problem.sample_tests || [],
         timeLimitMs: problem.time_limit_ms,
         memoryLimitKb: problem.memory_limit_kb,
-        starterCode: problem.starter_code
+        starterCode: problem.starter_code,
+        sourceProvince: problem.source_province || "",
+        sourceYear: problem.source_year_label || "",
+        sourceExam: problem.source_exam || "",
+        sourceGrade: problem.source_grade || "",
+        sourceUrl: problem.source_url || "",
+        algorithmTags: problem.algorithm_tags || [],
+        difficulty: problem.difficulty || ""
       }));
       if (!state.problems.some((problem) => problem.id === state.selectedProblemId)) {
         state.selectedProblemId = state.problems[0].id;
       }
     }
+    refreshProblemFilters();
     renderRoadmap();
     renderProblemList();
     renderProblem();
@@ -419,6 +458,18 @@
       state.problemLevelFilter = event.target.value;
       renderProblemList();
     });
+    els.problemProvinceFilter.addEventListener("change", (event) => {
+      state.problemProvinceFilter = event.target.value;
+      renderProblemList();
+    });
+    els.problemYearFilter.addEventListener("change", (event) => {
+      state.problemYearFilter = event.target.value;
+      renderProblemList();
+    });
+    els.problemTagFilter.addEventListener("change", (event) => {
+      state.problemTagFilter = event.target.value;
+      renderProblemList();
+    });
     els.resetCodeButton.addEventListener("click", () => {
       els.codeEditor.value = selectedProblem().starterCode || data.STARTER_CODE;
       els.codeEditor.focus();
@@ -456,6 +507,7 @@
 
   async function init() {
     setSystemStatus();
+    refreshProblemFilters();
     renderRoadmap();
     renderProblemList();
     renderProblem();
