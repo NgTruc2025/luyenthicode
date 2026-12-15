@@ -255,13 +255,16 @@ security definer
 set search_path = public
 as $$
 begin
-  if auth.role() = 'service_role' or public.is_admin() then
+  if current_user in ('postgres', 'supabase_admin', 'service_role')
+     or auth.role() = 'service_role'
+     or public.is_admin() then
     return new;
   end if;
   if new.role is distinct from old.role
      or new.is_locked is distinct from old.is_locked
-     or new.email is distinct from old.email then
-    raise exception 'Không được tự thay đổi vai trò, email hoặc trạng thái khóa';
+     or new.email is distinct from old.email
+     or new.must_change_password is distinct from old.must_change_password then
+    raise exception 'Không được tự thay đổi vai trò, email, trạng thái khóa hoặc yêu cầu đổi mật khẩu.';
   end if;
   return new;
 end;
