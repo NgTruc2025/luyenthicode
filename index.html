@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ứng dụng ôn thi lập trình: lộ trình 70 chuyên đề, luyện C++17 và chấm bài qua Judge0.">
+  <title>Luyện thi CP — Ứng dụng ôn thi lập trình</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Luyện thi CP">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span>
+          <strong>Luyện thi CP</strong>
+          <small>Ứng dụng ôn thi lập trình</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#lo-trinh">Lộ trình</a>
+        <a href="#luyen-code">Luyện code</a>
+        <a href="#lich-su">Lịch sử nộp</a>
+      </nav>
+      <div id="sessionBox" class="session-box" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">MVP giai đoạn 1 · C++17 · GitHub Pages + Supabase + Judge0</p>
+          <h1>Học theo lộ trình.<br>Luyện code thật.<br><span>Theo dõi tiến độ.</span></h1>
+          <p class="hero-lead">Ba cấp độ, 70 chuyên đề và 5 bài mẫu đầu tiên. Khi Supabase và Judge0 được cấu hình, học sinh đăng nhập, nộp chương trình C++17 hoàn chỉnh theo stdin/stdout và nhận verdict từng test từ máy chủ chấm.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#luyen-code">Làm 5 bài mẫu</a>
+            <a class="button button-secondary" href="#lo-trinh">Xem 70 chuyên đề</a>
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="Số liệu MVP">
+          <div class="stat-grid">
+            <div><strong>3</strong><span>cấp độ</span></div>
+            <div><strong>70</strong><span>chuyên đề</span></div>
+            <div><strong>5</strong><span>bài mẫu MVP</span></div>
+            <div><strong>C++17</strong><span>ngôn ngữ chấm</span></div>
+          </div>
+          <p id="systemStatus" class="system-status" role="status">Đang kiểm tra cấu hình…</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="container section" aria-labelledby="authTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Tài khoản</p>
+          <h2 id="authTitle">Đăng nhập học sinh / giáo viên</h2>
+        </div>
+        <p>Tài khoản do giáo viên tạo hoặc phê duyệt. MVP chưa mở đăng ký tự do để bảo vệ dữ liệu lớp.</p>
+      </div>
+
+      <div class="auth-grid">
+        <form id="loginForm" class="card auth-card">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required placeholder="hocsinh@example.com">
+          <label for="password">Mật khẩu</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Nhập mật khẩu">
+          <button id="loginButton" class="button button-primary button-block" type="submit">Đăng nhập</button>
+          <p id="authMessage" class="form-message" aria-live="polite"></p>
+        </form>
+
+        <article class="card profile-card">
+          <h3>Thông tin của tôi</h3>
+          <div id="profileBox" class="empty-state">Chưa đăng nhập. Ở trạng thái demo, em vẫn xem được lộ trình và đề mẫu nhưng chưa nộp chấm thật.</div>
+          <h3>Lớp của tôi</h3>
+          <div id="classesBox" class="empty-state">Chưa có dữ liệu lớp.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="lo-trinh" class="section section-alt" aria-labelledby="roadmapTitle">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Lộ trình</p>
+            <h2 id="roadmapTitle">70 chuyên đề theo 3 cấp độ</h2>
+          </div>
+          <div class="roadmap-tools">
+            <label class="sr-only" for="topicSearch">Tìm chuyên đề</label>
+            <input id="topicSearch" type="search" placeholder="Tìm chuyên đề…">
+            <div class="filter-group" role="group" aria-label="Lọc cấp độ">
+              <button type="button" class="filter-button is-active" data-level="all">Tất cả</button>
+              <button type="button" class="filter-button" data-level="basic">Cơ bản</button>
+              <button type="button" class="filter-button" data-level="medium">Trung bình</button>
+              <button type="button" class="filter-button" data-level="advanced">Nâng cao</button>
+            </div>
+          </div>
+        </div>
+        <p id="topicCount" class="muted" aria-live="polite"></p>
+        <div id="roadmap" class="roadmap-grid"></div>
+      </div>
+    </section>
+
+    <section id="luyen-code" class="container section" aria-labelledby="practiceTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Luyện code</p>
+          <h2 id="practiceTitle">5 bài mẫu C++17</h2>
+        </div>
+        <p>Trình duyệt chỉ gửi mã nguồn tới Supabase Edge Function. Test ẩn và Judge0 API key không xuất hiện ở frontend.</p>
+      </div>
+
+      <div class="practice-grid">
+        <aside class="card problem-list-card">
+          <h3>Danh sách bài</h3>
+          <div id="problemList" class="problem-list"></div>
+        </aside>
+
+        <article class="card problem-card">
+          <div class="problem-meta">
+            <span id="problemTopic" class="badge"></span>
+            <span id="problemLimits" class="muted"></span>
+          </div>
+          <h3 id="problemTitle"></h3>
+          <p id="problemStatement"></p>
+          <dl class="problem-spec">
+            <div><dt>Dữ liệu vào</dt><dd id="problemInput"></dd></div>
+            <div><dt>Dữ liệu ra</dt><dd id="problemOutput"></dd></div>
+            <div><dt>Giới hạn</dt><dd id="problemConstraints"></dd></div>
+          </dl>
+          <h4>Test mẫu công khai</h4>
+          <div id="sampleTests" class="sample-tests"></div>
+        </article>
+      </div>
+
+      <section class="card editor-card" aria-labelledby="editorTitle">
+        <div class="editor-heading">
+          <div>
+            <h3 id="editorTitle">Mã nguồn C++17</h3>
+            <p class="muted">Chương trình hoàn chỉnh, đọc stdin và ghi stdout. Tối đa 64 KB.</p>
+          </div>
+          <div class="editor-actions">
+            <button id="resetCodeButton" class="button button-secondary" type="button">Khôi phục template</button>
+            <button id="submitButton" class="button button-primary" type="button">Nộp bài chấm</button>
+          </div>
+        </div>
+        <label class="sr-only" for="codeEditor">Mã nguồn C++17</label>
+        <textarea id="codeEditor" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <div id="judgeResult" class="judge-result" aria-live="polite">
+          <p class="empty-state">Kết quả chấm sẽ hiển thị tại đây sau khi đăng nhập và cấu hình Judge0.</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="lich-su" class="container section" aria-labelledby="historyTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Tiến độ</p>
+          <h2 id="historyTitle">Lịch sử nộp bài</h2>
+        </div>
+        <button id="refreshHistoryButton" class="button button-secondary" type="button">Tải lại</button>
+      </div>
+      <div class="card table-card">
+        <div id="submissionHistory" class="empty-state">Đăng nhập để xem lịch sử nộp bài của mình.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Luyện thi CP</strong> · MVP kỹ thuật giai đoạn 1</p>
+      <p>Không chứa test ẩn, lời giải giáo viên hay khóa bí mật trong mã nguồn frontend.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
