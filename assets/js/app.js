@@ -148,6 +148,7 @@
   function renderSession() {
     if (!isConfigured) return;
     if (!state.user) {
+      els.loginForm.hidden = false;
       els.sessionBox.textContent = "Chưa đăng nhập";
       els.submitButton.disabled = true;
       els.profileBox.innerHTML = "Chưa đăng nhập. Hãy dùng tài khoản giáo viên/học sinh đã được tạo trong Supabase Auth.";
@@ -156,6 +157,7 @@
       return;
     }
     const name = state.profile?.display_name || state.user.email || "Người dùng";
+    els.loginForm.hidden = true;
     els.sessionBox.innerHTML = `${escapeHtml(name)} · <button id="logoutButton" type="button">Đăng xuất</button>`;
     document.getElementById("logoutButton").addEventListener("click", logout);
     els.submitButton.disabled = Boolean(state.profile?.is_locked);
