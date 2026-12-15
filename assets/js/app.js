@@ -18,14 +18,17 @@
     problems: data.PROBLEMS,
     selectedProblemId: data.PROBLEMS[0].id,
     levelFilter: "all",
-    topicQuery: ""
+    topicQuery: "",
+    problemLevelFilter: "all",
+    problemQuery: ""
   };
 
   const els = {};
   [
     "systemStatus", "sessionBox", "loginForm", "loginButton", "authMessage",
     "profileBox", "classesBox", "topicSearch", "topicCount", "roadmap",
-    "problemList", "problemTopic", "problemLimits", "problemTitle",
+    "problemList", "problemSearch", "problemLevelFilter", "problemCount",
+    "practiceTitle", "problemTopic", "problemLimits", "problemTitle",
     "problemStatement", "problemInput", "problemOutput", "problemConstraints",
     "sampleTests", "codeEditor", "resetCodeButton", "submitButton",
     "judgeResult", "submissionHistory", "refreshHistoryButton"
@@ -111,13 +114,25 @@
     els.topicCount.textContent = `Đang hiển thị ${visibleCount}/70 chuyên đề.`;
   }
 
+  function problemLevel(problem) {
+    return state.topics.find((topic) => topic.id === problem.topicId)?.level || "basic";
+  }
+
   function renderProblemList() {
-    els.problemList.innerHTML = state.problems.map((problem) => `
+    const query = state.problemQuery.trim().toLocaleLowerCase("vi-VN");
+    const visibleProblems = state.problems.filter((problem) => {
+      const matchesLevel = state.problemLevelFilter === "all" || problemLevel(problem) === state.problemLevelFilter;
+      const haystack = `${problem.title} ${topicTitle(problem.topicId)}`.toLocaleLowerCase("vi-VN");
+      return matchesLevel && (!query || haystack.includes(query));
+    });
+    els.practiceTitle.textContent = `${state.problems.length} bài luyện C++17`;
+    els.problemCount.textContent = `Đang hiển thị ${visibleProblems.length}/${state.problems.length} bài.`;
+    els.problemList.innerHTML = visibleProblems.length ? visibleProblems.map((problem) => `
       <button type="button" class="problem-button ${problem.id === state.selectedProblemId ? "is-active" : ""}"
         data-problem-id="${escapeHtml(problem.id)}" aria-pressed="${problem.id === state.selectedProblemId}">
         <strong>${escapeHtml(problem.title)}</strong>
         <span>${escapeHtml(topicTitle(problem.topicId))}</span>
-      </button>`).join("");
+      </button>`).join("") : '<p class="empty-state">Không tìm thấy bài phù hợp.</p>';
     els.problemList.querySelectorAll("[data-problem-id]").forEach((button) => {
       button.addEventListener("click", () => {
         state.selectedProblemId = button.dataset.problemId;
@@ -388,6 +403,14 @@
     els.topicSearch.addEventListener("input", (event) => {
       state.topicQuery = event.target.value;
       renderRoadmap();
+    });
+    els.problemSearch.addEventListener("input", (event) => {
+      state.problemQuery = event.target.value;
+      renderProblemList();
+    });
+    els.problemLevelFilter.addEventListener("change", (event) => {
+      state.problemLevelFilter = event.target.value;
+      renderProblemList();
     });
     els.resetCodeButton.addEventListener("click", () => {
       els.codeEditor.value = selectedProblem().starterCode || data.STARTER_CODE;
