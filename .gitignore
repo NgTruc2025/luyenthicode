@@ -1,0 +1,16 @@
+# Secret và dữ liệu riêng tư
+.env
+.env.*
+!.env.example
+**/seed_private.sql
+**/*private*.sql
+!supabase/seed_private.example.sql
+**/secrets.json
+**/service-account*.json
+
+# Công cụ phát triển
+node_modules/
+dist/
+_site/
+.DS_Store
+*.log
