@@ -2,12 +2,13 @@
 
 Ứng dụng ôn thi lập trình giai đoạn MVP kỹ thuật: frontend tĩnh trên GitHub Pages, đăng nhập/dữ liệu bằng Supabase, chấm chương trình **C++17 thật** bằng Judge0 Cloud thông qua Supabase Edge Function.
 
-> **Trạng thái hiện tại:** mã nguồn đã sẵn sàng cấu hình. Chưa có Supabase project, Judge0 account/API key và test ẩn thật nên **chưa chấm thật được** cho tới khi hoàn thành các bước kích hoạt bên dưới. Khi `assets/js/config.js` còn placeholder, trang hiển thị rõ trạng thái demo và khóa đăng nhập/nộp bài.
+> **Trạng thái hiện tại:** frontend đã live trên GitHub Pages, Supabase và Edge Function `submit-code` đã cấu hình, dịch vụ chấm pilot là OnlineCompiler.io gói Free. Nghiệm thu ngày 15/12/2026 đạt CE 0/10, AC 10/10, WA cố ý 1/10 và mã C++17 dùng structured bindings/`std::optional` Accepted 10/10.
 
 ## Tính năng MVP
 
 - Lộ trình 3 cấp độ, đủ **70 chuyên đề**: Cơ bản 20, Trung bình 25, Nâng cao 25.
 - Tìm kiếm và lọc chuyên đề theo cấp độ.
+- Tìm kiếm/lọc bài luyện theo cấp độ; danh sách cuộn riêng để dùng được với ngân hàng 71 bài.
 - **5 bài mẫu C++17** thuộc chuyên đề cơ bản, có đề, giới hạn, template và test mẫu công khai.
 - Đăng nhập Supabase Auth bằng email/mật khẩu.
 - Đọc hồ sơ, lớp học, chuyên đề, bài tập và lịch sử nộp theo Row Level Security (RLS).
@@ -57,7 +58,9 @@ GitHub Actions chỉ kiểm tra và deploy frontend. GitHub Actions **không** c
 │   ├── seed.sql               # Seed công khai 70 topics + 5 problems
 │   ├── seed_private.example.sql
 │   └── functions/submit-code/index.ts
-├── scripts/validate.mjs
+├── scripts/
+│   ├── validate.mjs
+│   └── build-problem-bank.mjs  # Kiểm chứng lời giải, sinh SQL public/private
 ├── .github/workflows/deploy-pages.yml
 ├── .env.example               # Chỉ tên biến, không có giá trị thật
 └── .gitignore
@@ -65,7 +68,7 @@ GitHub Actions chỉ kiểm tra và deploy frontend. GitHub Actions **không** c
 
 ## Nguyên tắc bảo mật bắt buộc
 
-Repo `NgTruc2025/luyenthicode` được khuyến nghị chuyển sang **private**. Nếu vẫn public, tuyệt đối không commit:
+Repo `NgTruc2025/luyenthicode` hiện **public** theo lựa chọn để bật GitHub Pages trên gói GitHub hiện tại. Tuyệt đối không commit:
 
 - `SUPABASE_SERVICE_ROLE_KEY`, Judge0 API key hoặc bất kỳ secret nào.
 - Test ẩn thật, expected output của test ẩn.
@@ -226,6 +229,19 @@ python3 -m http.server 8000
 ```
 
 Sau đó mở `http://localhost:8000`. Ở trạng thái placeholder, trang là demo giao diện/lộ trình/đề mẫu, chưa đăng nhập hoặc chấm thật.
+
+## Chuyển ngân hàng 71 bài sang chấm thật
+
+Xuất ngân hàng bài từ ứng dụng Muse thành JSON gồm `id`, `topicId`, đề bài, `tests` và `solutionCpp`. Sau đó chạy:
+
+```bash
+node scripts/build-problem-bank.mjs \
+  /duong-dan-ngoai-repo/problem-bank.json \
+  supabase/seed_problem_bank.sql \
+  /duong-dan-ngoai-repo/problem-bank-private.sql
+```
+
+Script biên dịch từng lời giải bằng `g++ -std=c++17`, chạy toàn bộ test, kiểm tra mã bài/chuyên đề trùng và từ chối ghi file test ẩn trong repo. Chạy SQL công khai trước, SQL test ẩn sau trong Supabase SQL Editor; không commit JSON xuất, lời giải giáo viên hoặc SQL test ẩn.
 
 ## Giới hạn MVP chưa làm
 
