@@ -58,16 +58,23 @@ function truncate(value: string | null | undefined, maxLength = 8000): string | 
   return value.length > maxLength ? `${value.slice(0, maxLength)}\n...[đã cắt ngắn]` : value;
 }
 
-function judgeHeaders(): HeadersInit {
+function isOnlineCompiler(baseUrl: string): boolean {
+  return baseUrl.includes("api.onlinecompiler.io");
+}
+
+function judgeHeaders(baseUrl: string): HeadersInit {
   const apiKey = requireEnv("JUDGE0_API_KEY");
   const apiHost = Deno.env.get("JUDGE0_API_HOST");
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (apiHost) {
+  if (isOnlineCompiler(baseUrl)) {
+    // OnlineCompiler.io tương thích Judge0, không cần thẻ ở gói Free.
+    headers["X-Auth-Token"] = apiKey;
+  } else if (apiHost) {
     // Judge0 qua RapidAPI.
     headers["X-RapidAPI-Key"] = apiKey;
     headers["X-RapidAPI-Host"] = apiHost;
   } else {
-    // Judge0 Cloud trực tiếp hoặc gateway tương thích Bearer token.
+    // Judge0 tự lưu trữ hoặc gateway tương thích Bearer token.
     headers.Authorization = `Bearer ${apiKey}`;
   }
   return headers;
@@ -103,22 +110,26 @@ async function runJudge0Test(args: {
   memoryLimitKb: number;
 }): Promise<Judge0Result> {
   const baseUrl = requireEnv("JUDGE0_API_URL").replace(/\/$/, "");
+  const payload: Record<string, unknown> = {
+    source_code: args.sourceCode,
+    language_id: args.languageId,
+    stdin: args.test.stdin,
+    expected_output: args.test.expected_output,
+    cpu_time_limit: Math.max(0.1, args.timeLimitMs / 1000),
+    wall_time_limit: Math.max(1, args.timeLimitMs / 1000 + 2),
+    memory_limit: args.memoryLimitKb,
+    max_file_size: 1024,
+    max_processes_and_or_threads: 32
+  };
+  if (!isOnlineCompiler(baseUrl)) {
+    // OnlineCompiler.io trả 422 nếu gửi hai trường này.
+    payload.compiler_options = "-std=c++17 -O2 -pipe";
+    payload.enable_network = false;
+  }
   const createResponse = await fetch(`${baseUrl}/submissions?base64_encoded=false&wait=false`, {
     method: "POST",
-    headers: judgeHeaders(),
-    body: JSON.stringify({
-      source_code: args.sourceCode,
-      language_id: args.languageId,
-      compiler_options: "-std=c++17 -O2 -pipe",
-      stdin: args.test.stdin,
-      expected_output: args.test.expected_output,
-      cpu_time_limit: Math.max(0.1, args.timeLimitMs / 1000),
-      wall_time_limit: Math.max(1, args.timeLimitMs / 1000 + 2),
-      memory_limit: args.memoryLimitKb,
-      max_file_size: 1024,
-      max_processes_and_or_threads: 32,
-      enable_network: false
-    })
+    headers: judgeHeaders(baseUrl),
+    body: JSON.stringify(payload)
   });
 
   if (!createResponse.ok) {
@@ -134,7 +145,7 @@ async function runJudge0Test(args: {
     await new Promise((resolve) => setTimeout(resolve, JUDGE_POLL_INTERVAL_MS));
     const pollResponse = await fetch(
       `${baseUrl}/submissions/${encodeURIComponent(created.token)}?base64_encoded=false&fields=status,time,memory,compile_output,message,stderr`,
-      { headers: judgeHeaders() }
+      { headers: judgeHeaders(baseUrl) }
     );
     if (!pollResponse.ok) {
       const detail = truncate(await pollResponse.text(), 1000);
