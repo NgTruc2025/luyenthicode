@@ -123,6 +123,12 @@
               <option value="medium">Trung bình</option>
               <option value="advanced">Nâng cao</option>
             </select>
+            <label class="sr-only" for="problemProvinceFilter">Lọc bài theo tỉnh thành nguồn</label>
+            <select id="problemProvinceFilter"><option value="all">Tất cả tỉnh/thành</option></select>
+            <label class="sr-only" for="problemYearFilter">Lọc bài theo năm học nguồn</label>
+            <select id="problemYearFilter"><option value="all">Tất cả năm học</option></select>
+            <label class="sr-only" for="problemTagFilter">Lọc bài theo thuật toán</label>
+            <select id="problemTagFilter"><option value="all">Tất cả thuật toán</option></select>
           </div>
           <p id="problemCount" class="muted" aria-live="polite"></p>
           <div id="problemList" class="problem-list"></div>
@@ -131,6 +137,7 @@
         <article class="card problem-card">
           <div class="problem-meta">
             <span id="problemTopic" class="badge"></span>
+            <span id="problemSource" class="badge"></span>
             <span id="problemLimits" class="muted"></span>
           </div>
           <h3 id="problemTitle"></h3>
