@@ -56,6 +56,7 @@ GitHub Actions chỉ kiểm tra và deploy frontend. GitHub Actions **không** c
 │   ├── migrations/
 │   │   └── 202612150001_mvp.sql
 │   ├── seed.sql               # Seed công khai 70 topics + 5 problems
+│   ├── seed_problem_bank.sql  # Seed công khai 71 bài ngân hàng
 │   ├── seed_private.example.sql
 │   └── functions/submit-code/index.ts
 ├── scripts/
@@ -248,7 +249,7 @@ Script biên dịch từng lời giải bằng `g++ -std=c++17`, chạy toàn b�
 - Chưa tạo Supabase/Judge0 thật, chưa nhập test ẩn thật, chưa nghiệm thu chấm thật.
 - Chỉ C++17; chưa có Python.
 - Chưa có giao diện quản trị lớp, nhập CSV, giao bài, dashboard giáo viên, bản đồ nhiệt.
-- Chưa có trắc nghiệm, thi thử, ngân hàng 71 bài/382 test của ứng dụng Muse.
+- Chưa có trắc nghiệm và thi thử trên bản deploy; ngân hàng 71 bài/382 test được nạp riêng, giữ 5 bài mẫu nên tổng hiển thị 76 bài.
 - Chưa có đăng ký bằng mã lớp, quên mật khẩu qua email, chống sao chép mã nguồn.
 - Rate limit hiện đếm submission trong database; production cần thêm giới hạn theo IP/thiết bị và cảnh báo quota.
 - Supabase Free phù hợp pilot, có giới hạn tài nguyên và chính sách tạm dừng khi không hoạt động; production cần đánh giá gói trả phí/sao lưu.
