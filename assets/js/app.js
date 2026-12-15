@@ -274,6 +274,14 @@
 
   async function refreshUser() {
     if (!state.supabase) return;
+    const { data: sessionData, error: sessionError } = await state.supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      state.user = null;
+      state.profile = null;
+      renderSession();
+      return;
+    }
     const { data: authData, error } = await state.supabase.auth.getUser();
     if (error) throw error;
     state.user = authData.user;
