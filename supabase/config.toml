@@ -1,0 +1,4 @@
+project_id = "luyenthicode"
+
+[functions.submit-code]
+verify_jwt = true
