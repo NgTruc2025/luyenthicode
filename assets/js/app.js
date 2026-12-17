@@ -35,7 +35,8 @@
     "practiceTitle", "problemTopic", "problemSource", "problemLimits", "problemTitle",
     "problemStatement", "problemInput", "problemOutput", "problemConstraints",
     "sampleTests", "codeEditor", "resetCodeButton", "submitButton",
-    "judgeResult", "submissionHistory", "refreshHistoryButton"
+    "judgeResult", "submissionHistory", "refreshHistoryButton",
+    "heroProblemCountLead", "heroProblemCountButton", "heroProblemCountStat"
   ].forEach((id) => { els[id] = document.getElementById(id); });
 
   const STATUS_LABELS = {
@@ -162,6 +163,9 @@
       return matchesLevel && matchesProvince && matchesYear && matchesTag && (!query || haystack.includes(query));
     });
     els.practiceTitle.textContent = `${state.problems.length} bài luyện C++17`;
+    ["heroProblemCountLead", "heroProblemCountButton", "heroProblemCountStat"].forEach((id) => {
+      if (els[id]) els[id].textContent = state.problems.length;
+    });
     els.problemCount.textContent = `Đang hiển thị ${visibleProblems.length}/${state.problems.length} bài.`;
     els.problemList.innerHTML = visibleProblems.length ? visibleProblems.map((problem) => `
       <button type="button" class="problem-button ${problem.id === state.selectedProblemId ? "is-active" : ""}"
