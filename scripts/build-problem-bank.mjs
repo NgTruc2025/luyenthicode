@@ -75,9 +75,25 @@ function normalizeProblem(problem, index) {
     sourceGrade: String(firstDefined(problem.sourceGrade, problem.source_grade, "") ?? ""),
     sourceUrl: String(firstDefined(problem.sourceUrl, problem.source_url, "") ?? ""),
     algorithmTags: Array.isArray(problem.algorithmTags || problem.algorithm_tags)
-      ? (problem.algorithmTags || problem.algorithm_tags).map(String) : [],
+      ? normalizeTags(problem.algorithmTags || problem.algorithm_tags) : [],
     difficulty: String(firstDefined(problem.difficulty, "") ?? "")
   };
+}
+
+
+// Chuẩn hóa thẻ thuật toán: gọn khoảng trắng, viết hoa chữ đầu,
+// gộp thẻ chỉ khác hoa/thường để bộ lọc không bị trùng.
+function normalizeTags(tags) {
+  const seen = new Set();
+  return tags.map((tag) => {
+    const text = String(tag).trim().replace(/\s+/g, " ");
+    return text ? text.charAt(0).toLocaleUpperCase("vi-VN") + text.slice(1) : "";
+  }).filter((tag) => {
+    const key = tag.toLocaleLowerCase("vi-VN");
+    if (!tag || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 const problems = sourceProblems.map(normalizeProblem);
@@ -151,7 +167,7 @@ const publicRows = problems.map((problem) => `  (${[
   sqlString(problem.difficulty)
 ].join(", ")})`).join(",\n");
 
-const publicSql = `-- Seed công khai ngân hàng bài luyện: ${problems.length} bài.\n-- Không chứa test ẩn, lời giải giáo viên hay khóa bí mật.\n\ninsert into public.problems (\n  id, topic_id, title, statement, input_format, output_format, constraints,\n  sample_tests, time_limit_ms, memory_limit_kb, starter_code, is_published,\n  source_province, source_year_label, source_exam, source_grade, source_url, algorithm_tags, difficulty\n) values\n${publicRows}\non conflict (id) do update set\n  topic_id=excluded.topic_id,\n  title=excluded.title,\n  statement=excluded.statement,\n  input_format=excluded.input_format,\n  output_format=excluded.output_format,\n  constraints=excluded.constraints,\n  sample_tests=excluded.sample_tests,\n  time_limit_ms=excluded.time_limit_ms,\n  memory_limit_kb=excluded.memory_limit_kb,\n  starter_code=excluded.starter_code,\n  is_published=excluded.is_published;\n`;
+const publicSql = `-- Seed công khai ngân hàng bài luyện: ${problems.length} bài.\n-- Không chứa test ẩn, lời giải giáo viên hay khóa bí mật.\n\ninsert into public.problems (\n  id, topic_id, title, statement, input_format, output_format, constraints,\n  sample_tests, time_limit_ms, memory_limit_kb, starter_code, is_published,\n  source_province, source_year_label, source_exam, source_grade, source_url, algorithm_tags, difficulty\n) values\n${publicRows}\non conflict (id) do update set\n  topic_id=excluded.topic_id,\n  title=excluded.title,\n  statement=excluded.statement,\n  input_format=excluded.input_format,\n  output_format=excluded.output_format,\n  constraints=excluded.constraints,\n  sample_tests=excluded.sample_tests,\n  time_limit_ms=excluded.time_limit_ms,\n  memory_limit_kb=excluded.memory_limit_kb,\n  starter_code=excluded.starter_code,\n  is_published=excluded.is_published,\n  source_province=excluded.source_province,\n  source_year_label=excluded.source_year_label,\n  source_exam=excluded.source_exam,\n  source_grade=excluded.source_grade,\n  source_url=excluded.source_url,\n  algorithm_tags=excluded.algorithm_tags,\n  difficulty=excluded.difficulty;\n`;
 
 const privateRows = problems.flatMap((problem) =>
   problem.tests.map((test, index) =>

@@ -130,13 +130,35 @@
     return state.topics.find((topic) => topic.id === problem.topicId)?.level || "basic";
   }
 
+  // Chuẩn hóa thẻ thuật toán: gọn khoảng trắng, viết hoa chữ đầu,
+  // gộp các thẻ chỉ khác hoa/thường (vd "chẵn lẻ" và "Chẵn lẻ").
+  function normalizeTag(tag) {
+    const text = String(tag || "").trim().replace(/\s+/g, " ");
+    return text ? text.charAt(0).toLocaleUpperCase("vi-VN") + text.slice(1) : "";
+  }
+
+  function normalizeTags(tags) {
+    const seen = new Set();
+    return (tags || []).map(normalizeTag).filter((tag) => {
+      const key = tag.toLocaleLowerCase("vi-VN");
+      if (!tag || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
   function problemSourceLabel(problem) {
     const parts = [problem.sourceProvince, problem.sourceYear, problem.sourceGrade ? `Lớp ${problem.sourceGrade}` : ""].filter(Boolean);
     return parts.length ? `Nguồn: ${parts.join(" · ")}` : "Ngân hàng luyện tập";
   }
 
   function fillProblemFilter(select, values, allLabel, current) {
-    const unique = [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "vi"));
+    const byFolded = new Map();
+    values.filter(Boolean).forEach((value) => {
+      const key = String(value).trim().replace(/\s+/g, " ").toLocaleLowerCase("vi-VN");
+      if (!byFolded.has(key)) byFolded.set(key, value);
+    });
+    const unique = [...byFolded.values()].sort((a, b) => String(a).localeCompare(String(b), "vi"));
     select.innerHTML = `<option value="all">${allLabel}</option>` + unique.map((value) =>
       `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
     select.value = unique.includes(current) ? current : "all";
@@ -149,7 +171,7 @@
     state.problemYearFilter = fillProblemFilter(els.problemYearFilter,
       state.problems.map((p) => p.sourceYear), "Tất cả năm học", state.problemYearFilter);
     state.problemTagFilter = fillProblemFilter(els.problemTagFilter,
-      state.problems.flatMap((p) => p.algorithmTags || []), "Tất cả thuật toán", state.problemTagFilter);
+      state.problems.flatMap((p) => normalizeTags(p.algorithmTags)), "Tất cả thuật toán", state.problemTagFilter);
   }
 
   function renderProblemList() {
@@ -158,7 +180,7 @@
       const matchesLevel = state.problemLevelFilter === "all" || problemLevel(problem) === state.problemLevelFilter;
       const matchesProvince = state.problemProvinceFilter === "all" || problem.sourceProvince === state.problemProvinceFilter;
       const matchesYear = state.problemYearFilter === "all" || problem.sourceYear === state.problemYearFilter;
-      const matchesTag = state.problemTagFilter === "all" || (problem.algorithmTags || []).includes(state.problemTagFilter);
+      const matchesTag = state.problemTagFilter === "all" || normalizeTags(problem.algorithmTags).includes(normalizeTag(state.problemTagFilter));
       const haystack = `${problem.title} ${topicTitle(problem.topicId, problem)} ${problemSourceLabel(problem)} ${(problem.algorithmTags || []).join(" ")}`.toLocaleLowerCase("vi-VN");
       return matchesLevel && matchesProvince && matchesYear && matchesTag && (!query || haystack.includes(query));
     });
@@ -172,7 +194,7 @@
         data-problem-id="${escapeHtml(problem.id)}" aria-pressed="${problem.id === state.selectedProblemId}">
         <strong>${escapeHtml(problem.title)}</strong>
         <span>${escapeHtml(topicTitle(problem.topicId, problem))}</span>
-        <span>${escapeHtml(problemSourceLabel(problem))}${problem.algorithmTags?.length ? ` · ${escapeHtml(problem.algorithmTags.join(", "))}` : ""}</span>
+        <span>${escapeHtml(problemSourceLabel(problem))}${problem.algorithmTags?.length ? ` · ${escapeHtml(normalizeTags(problem.algorithmTags).join(", "))}` : ""}</span>
       </button>`).join("") : '<p class="empty-state">Không tìm thấy bài phù hợp.</p>';
     els.problemList.querySelectorAll("[data-problem-id]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -186,7 +208,7 @@
   function renderProblem() {
     const problem = selectedProblem();
     els.problemTopic.textContent = topicTitle(problem.topicId, problem);
-    els.problemSource.textContent = problemSourceLabel(problem) + (problem.algorithmTags?.length ? ` · ${problem.algorithmTags.join(", ")}` : "");
+    els.problemSource.textContent = problemSourceLabel(problem) + (problem.algorithmTags?.length ? ` · ${normalizeTags(problem.algorithmTags).join(", ")}` : "");
     els.problemLimits.textContent = `${problem.timeLimitMs} ms · ${Math.round(problem.memoryLimitKb / 1024)} MB · C++17`;
     els.problemTitle.textContent = problem.title;
     els.problemStatement.textContent = problem.statement;
@@ -295,7 +317,7 @@
         sourceExam: problem.source_exam || "",
         sourceGrade: problem.source_grade || "",
         sourceUrl: problem.source_url || "",
-        algorithmTags: problem.algorithm_tags || [],
+        algorithmTags: normalizeTags(problem.algorithm_tags),
         difficulty: problem.difficulty || ""
       }));
       if (!state.problems.some((problem) => problem.id === state.selectedProblemId)) {
